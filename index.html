@@ -89,15 +89,18 @@ textarea,input{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:12px;
 <style>
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .tags button{min-height:36px;padding:4px 10px;font-size:14px}
+.preview code{font-family:monospace;font-size:15px}
 .preview{background:var(--card);border-radius:12px 12px 12px 2px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;max-width:46ch;border:1px solid var(--line)}
 </style>
 <section class="step" id="s3">
 <h2><span>3</span>Je bericht</h2>
 <p>Zet {voornaam} waar de naam moet komen. {achternaam} (met tussenvoegsel) en {naam} (alles samen) kan ook.</p>
+<div class="tags"><button type="button" data-w="*" title="Vet"><b>Vet</b></button><button type="button" data-w="_" title="Schuin"><i>Schuin</i></button><button type="button" data-w="~" title="Doorhalen"><s>Doorhalen</s></button><button type="button" data-w="```" title="Vaste breedte" style="font-family:monospace">Code</button></div>
 <div class="tags"><button type="button" data-t="{voornaam}">+ voornaam</button><button type="button" data-t="{achternaam}">+ achternaam</button><button type="button" data-t="{naam}">+ volledige naam</button></div>
 <textarea id="tekst" rows="6">Hoi {voornaam},
 
 </textarea>
+<p class="small">Selecteer een stuk tekst en tik op Vet of Schuin. WhatsApp laat het daarna zo zien. Je kunt ook zelf *sterretjes* of _lage streepjes_ om een woord zetten.</p>
 <p class="small" id="vbl">Voorbeeld voor de eerste persoon:</p>
 <div class="preview" id="prev">Hoi …</div>
 </section>
@@ -128,6 +131,7 @@ textarea,input{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:12px;
 .send li.done{background:var(--card)}
 .send li.done .nm::after{content:"  ✓ geopend";color:var(--g2);font-weight:600;font-size:14px}
 .send .nm{font-weight:600}
+.vink{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.vink input{width:22px;height:22px;accent-color:var(--g)}
 .send li.done .tik{cursor:pointer}
 .send .btn{white-space:nowrap}
 .send li.done .btn{background:var(--card);color:var(--ink);border-color:var(--line)}
@@ -138,6 +142,8 @@ textarea,input{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:12px;
 <h2><span>5</span>Versturen</h2>
 <p>Tik op "WhatsApp". De WhatsApp-app opent meteen met het gesprek en jouw tekst al ingevuld. Op een computer moet de WhatsApp-app geïnstalleerd zijn. Druk daar op verzenden en kom terug naar deze pagina voor de volgende.</p>
 <p class="small">Per ongeluk een vinkje, omdat je wel opende maar niet verstuurde? Tik op de naam en het vinkje verdwijnt.</p>
+<label class="vink"><input type="checkbox" id="app"> De WhatsApp-app staat op dit apparaat</label>
+<p class="small" id="appuitleg"></p>
 <p class="small" id="voortg">0 van 0 geopend</p>
 <div class="bar"><i id="balk"></i></div>
 <p class="small" id="nietok">Bevestig eerst je lijst bij stap 1.</p>
@@ -214,6 +220,13 @@ const vul=(t,p)=>t.replace(/\{voornaam\}/gi,p.voor).replace(/\{achternaam\}/gi,p
 const fmt=nr=>nr.startsWith('31')&&nr.length===11?'+31 '+nr[2]+' '+nr.slice(3,7)+' '+nr.slice(7):'+'+nr;
 let mensen=[];
 
+function opmaak(t){
+  return esc(t)
+    .replace(/```([\s\S]+?)```/g,'<code>$1</code>')
+    .replace(/(^|[\s(])\*(?=\S)([^*\n]*?\S)\*(?=$|[\s.,!?:;)])/gm,'$1<b>$2</b>')
+    .replace(/(^|[\s(])_(?=\S)([^_\n]*?\S)_(?=$|[\s.,!?:;)])/gm,'$1<i>$2</i>')
+    .replace(/(^|[\s(])~(?=\S)([^~\n]*?\S)~(?=$|[\s.,!?:;)])/gm,'$1<s>$2</s>');
+}
 function render(){
   mensen=parse($('lijst').value);
   const goed=mensen.filter(p=>!p.fout);
@@ -222,14 +235,16 @@ function render(){
   $('ppl').hidden=!mensen.length;
   $('ppl').innerHTML=mensen.map(p=>`<li><div><div><b>${esc(p.voor||'(geen voornaam)')}</b> ${esc(p.achter)}</div><div class="small">aanhef: ${esc(p.voor||'?')}</div>${p.fout?`<div class="bad">${esc(p.fout)}</div>`:''}</div><div class="nr">${p.nr?esc(fmt(p.nr)):''}</div></li>`).join('');
   const t=$('tekst').value;
-  $('prev').textContent=goed[0]?vul(t,goed[0]):vul(t,{voor:'Jan',achter:'de Vries'});
+  $('prev').innerHTML=opmaak(goed[0]?vul(t,goed[0]):vul(t,{voor:'Jan',achter:'de Vries'}));
   $('vbl').textContent=goed[0]?'Voorbeeld voor '+goed[0].voor+':':'Voorbeeld:';
   $('invoer').hidden=!!st.ok;$('klaar').hidden=!st.ok;$('nietok').hidden=!!st.ok;
   $('oktekst').textContent=`Lijst bevestigd: ${goed.length} ${goed.length===1?'persoon':'personen'}`+(fout?`, ${fout} overgeslagen`:'');
   $('send').innerHTML=(st.ok?goed:[]).map(p=>{
-    const url='whatsapp://send?phone='+p.nr+'&text='+encodeURIComponent(vul(t,p));
+    const tx=encodeURIComponent(vul(t,p));
+    const url=st.app!==false?'whatsapp://send?phone='+p.nr+'&text='+tx:'https://web.whatsapp.com/send?phone='+p.nr+'&text='+tx;
+    const tg=st.app!==false?'':' target="_blank" rel="noopener"';
     const d=st.done[p.nr]?' class="done"':'';
-    return `<li${d} data-nr="${esc(p.nr)}"><div class="tik"><div class="nm">${esc((p.voor+' '+p.achter).trim())}</div><div class="small">${esc(fmt(p.nr))}</div></div><a class="btn main" href="${esc(url)}">WhatsApp</a></li>`;
+    return `<li${d} data-nr="${esc(p.nr)}"><div class="tik"><div class="nm">${esc((p.voor+' '+p.achter).trim())}</div><div class="small">${esc(fmt(p.nr))}</div></div><a class="btn main" href="${esc(url)}"${tg}>WhatsApp</a></li>`;
   }).join('');
   voortgang(goed);
 }
@@ -250,6 +265,19 @@ $('land').addEventListener('change',()=>{st.land=$('land').value;save();render()
 $('lijst').addEventListener('input',()=>{st.lijst=$('lijst').value;save();render()});
 $('tekst').addEventListener('input',()=>{st.tekst=$('tekst').value;save();render()});
 $('groep').addEventListener('input',()=>{st.groep=$('groep').value;save()});
+function appTekst(){$('appuitleg').textContent=st.app!==false?'De knop opent meteen de WhatsApp-app.':'De knop opent WhatsApp Web in een nieuw tabblad. Daar moet je ingelogd zijn.'}
+$('app').checked=st.app!==false;appTekst();
+$('app').addEventListener('change',()=>{st.app=$('app').checked;save();appTekst();render()});
+document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{
+  const ta=$('tekst'),m=b.dataset.w,s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;
+  let a=s,z=e;const sel=ta.value.slice(s,e);
+  const lead=sel.length-sel.trimStart().length,trail=sel.length-sel.trimEnd().length;a+=lead;z-=trail;
+  const mid=ta.value.slice(a,z);
+  ta.value=ta.value.slice(0,a)+m+mid+m+ta.value.slice(z);
+  ta.focus();
+  if(mid){ta.selectionStart=a;ta.selectionEnd=z+2*m.length}else{ta.selectionStart=ta.selectionEnd=a+m.length}
+  st.tekst=ta.value;save();render();
+}));
 document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>{
   const ta=$('tekst'),s=ta.selectionStart??ta.value.length,e=ta.selectionEnd??s;
   ta.value=ta.value.slice(0,s)+b.dataset.t+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+b.dataset.t.length;
