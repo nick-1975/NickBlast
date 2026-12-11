@@ -2,169 +2,228 @@
 <html lang="nl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>NickBlast</title>
 <link rel="icon" type="image/png" href="img/icon-32.png">
 <link rel="apple-touch-icon" href="img/icon-180.png">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#0b5d3b">
-<meta name="claude:search" content="Hulpmiddel om een lijst met namen en telefoonnummers in te voeren, ze als contactbestand naar het adresboek van een Android-telefoon te halen en daarna iedereen apart een persoonlijk WhatsApp-bericht te sturen. Per persoon een knop die WhatsApp opent met de tekst al ingevuld. Ook bekend als bulk-WhatsApp, persoonlijke rondzendlijst of mail merge voor WhatsApp.">
+<meta name="claude:search" content="Hulpmiddel om een lijst met namen en telefoonnummers in te voeren, ze in Google Contacten in een groep te zetten en daarna iedereen apart een persoonlijk WhatsApp-bericht te sturen. Vijf stappen, één per scherm, met een WhatsApp-knop per persoon. Ook bekend als bulk-WhatsApp, persoonlijke rondzendlijst of mail merge voor WhatsApp.">
 <style>
-/* VOICE: nuchter werkgereedschap, rustig en duidelijk
-   IDEA: een afvinklijst op een klembord, stap voor stap
-   PICTURE: de lijst met verstuurknoppen zelf
-   COLOUR and TYPE: wit, diep groen #0b5d3b, accent geel #f2c230; Archivo + Inter
-   LAYOUT: één kolom, genummerde stappen, grote knoppen voor de duim */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1411);--ink:light-dark(#111a16,#e9f1ec);--mut:light-dark(#5b6b63,#9fb2a8);--line:light-dark(#dfe7e2,#25332c);--card:light-dark(#f4f8f5,#141e19);--g:#0b5d3b;--g2:light-dark(#0b5d3b,#3fbf83);--acc:#f2c230;--warn:light-dark(#a33b16,#ff9b73)}
+/* VOICE: nuchter werkgereedschap voor onderweg, duimvriendelijk
+   IDEA: een stappenplan zoals een pakketvolger: bolletjes die groen worden
+   PICTURE: per stap het werkstuk zelf, met de WhatsApp-ballon als voorbeeld
+   COLOUR and TYPE: wit, diep groen #0b5d3b, WhatsApp-groen #25d366 als accent, rood voor wissen; Inter
+   LAYOUT: smalle kop, stappenbalk, één scherm per stap, vaste knoppenbalk onderin */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1411);--ink:light-dark(#111a16,#e9f1ec);--mut:light-dark(#5b6b63,#9fb2a8);--line:light-dark(#dfe7e2,#25332c);--card:light-dark(#f4f8f5,#141e19);--g:#0b5d3b;--g2:light-dark(#0b5d3b,#3fbf83);--wa:#25d366;--waink:#06331d;--red:light-dark(#b3261e,#ff8a80);--warn:light-dark(#a33b16,#ff9b73);--chat:light-dark(#efeae2,#0b141a);--bub:light-dark(#d9fdd3,#005c4b);--bubink:light-dark(#111b21,#e9edef)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2{font-family:Archivo,system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
-.wrap{max-width:720px;margin:0 auto;padding:0 max(4vw,16px) 64px}
-button,.btn{font:600 16px Inter,system-ui,sans-serif;min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
-button.main,.btn.main{background:var(--g);border-color:var(--g);color:#fff}
-button:focus-visible,.btn:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-select{font:16px Inter,system-ui,sans-serif;min-height:44px;width:100%;margin-top:6px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-textarea,input{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+h2{font-size:24px;line-height:1.15;margin:0;text-wrap:balance}
 .small{font-size:14px;color:var(--mut)}
+.ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn{font:600 16px Inter,system-ui,sans-serif;min-height:46px;padding:10px 20px;border-radius:999px;border:2px solid var(--g2);background:transparent;color:var(--g2);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;transition:transform .1s,background .15s}
+.btn:active{transform:scale(.97)}.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn.dan{border-color:var(--red);color:var(--red)}.btn.sm{min-height:40px;padding:6px 14px;font-size:15px}
+.btn:focus-visible,textarea:focus-visible,input:focus-visible,select:focus-visible,.dot:focus-visible{outline:3px solid var(--wa);outline-offset:2px}
+textarea,input[type=text],select{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-<style>
-.top{background:var(--g);color:#fff;padding:28px max(4vw,16px) 24px}
-.top .in{max-width:720px;margin:0 auto}
-.top h1{font-size:clamp(30px,7vw,44px)}
-.logo{background:#fff;border-radius:16px;display:inline-block;padding:6px 10px;margin-bottom:16px;box-shadow:0 2px 10px rgba(0,0,0,.15)}
-.logo img{display:block;height:auto;width:clamp(120px,30vw,170px)}
-.top p{margin:10px 0 0;opacity:.9;max-width:52ch}
-</style>
-<header class="top"><div class="in">
-<div class="logo"><img src="img/logo.png" alt="NickBlast" width="480" height="470"></div>
-<h1>Eén bericht, iedereen persoonlijk</h1>
-<p>Zet je lijst erin, haal de mensen naar je adresboek en stuur ze één voor één een WhatsApp met hun eigen naam erin.</p>
-</div></header>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></symbol>
+<symbol id="i-down" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12 5 5 9-10"/></symbol>
+<symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+<symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M11 6l-6 6 6 6"/></symbol>
+<symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></symbol>
+<symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5"/></symbol>
+<symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/></symbol>
+<symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/></symbol>
+<symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16zM13 7l4 4"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M19 8v6M16 11h6"/></symbol>
+<symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="m11 12 9-9M17 6l3 3M15 8l2 2"/></symbol>
+</svg>
 
 <style>
-.step{border-top:1px solid var(--line);padding:24px 0}
-.step h2{font-size:24px;display:flex;gap:12px;align-items:baseline}
-.step h2 span{font-size:15px;background:var(--acc);color:#111;border-radius:99px;min-width:28px;height:28px;display:inline-grid;place-items:center;flex:none}
-.step p{margin:8px 0 12px}
-.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-.note{background:var(--card);border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px;font-size:15px;margin:12px 0 0}
+.top{position:sticky;top:0;z-index:5;background:var(--g);color:#fff;padding:calc(10px + env(safe-area-inset-top)) max(4vw,16px) 10px}
+.top .in{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.top img{width:38px;height:38px;border-radius:10px;background:#fff;padding:2px}
+.top b{font-size:20px;letter-spacing:-.01em}
+.top .stp{margin-left:auto;font-size:14px;opacity:.85;white-space:nowrap}
+.steps{max-width:720px;margin:0 auto;padding:16px max(4vw,16px) 4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:relative}
+.steps::before{content:"";position:absolute;left:calc(10% + max(4vw,16px) * .4);right:calc(10% + max(4vw,16px) * .4);top:33px;height:3px;background:var(--line);border-radius:3px}
+.dot{position:relative;display:grid;justify-items:center;gap:4px;background:none;border:0;padding:0;font:600 13px Inter,system-ui,sans-serif;color:var(--mut);cursor:pointer;min-height:44px}
+.dot i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;background:var(--bg);border:2.5px solid var(--line);color:var(--mut)}
+.dot.klaar i{background:var(--g2);border-color:var(--g2);color:var(--bg)}
+.dot.nu{color:var(--ink)}.dot.nu i{border-color:var(--g2);color:var(--g2);box-shadow:0 0 0 4px light-dark(#dff3e7,#123a27)}
+.dot:disabled{cursor:not-allowed;opacity:.55}
 </style>
-<main class="wrap">
+<header class="top"><div class="in"><img src="img/icon-192.png" alt=""><b>NickBlast</b><span class="stp" id="stplbl">Stap 1 van 5</span></div></header>
+<nav class="steps" id="steps" aria-label="Stappen">
+<button class="dot" data-s="1" type="button"><i>1</i>Lijst</button>
+<button class="dot" data-s="2" type="button"><i>2</i>Controle</button>
+<button class="dot" data-s="3" type="button"><i>3</i>Bericht</button>
+<button class="dot" data-s="4" type="button"><i>4</i>Contacten</button>
+<button class="dot" data-s="5" type="button"><i>5</i>Versturen</button>
+</nav>
 
-<section class="step" id="s1">
-<h2><span>1</span>Je lijst</h2>
-<p>Eén persoon per regel, vier kolommen: voornaam, tussenvoegsel, achternaam, telefoonnummer. Geen tussenvoegsel? Laat die kolom dan leeg. Plakken uit Excel werkt, puntkomma's mogen ook. Een kopregel met "Voornaam" slaat de app over.</p>
+<style>
+main{max-width:720px;margin:0 auto;padding:12px max(4vw,16px) calc(120px + env(safe-area-inset-bottom))}
+.pane{animation:in .25s ease}@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.kop{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0 14px}
+.info{width:44px;height:44px;border-radius:50%;border:0;background:var(--card);color:var(--g2);display:grid;place-items:center;cursor:pointer;flex:none}
+.info[aria-expanded=true]{background:var(--g2);color:var(--bg)}
+.uitleg{background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 16px;font-size:15px}
+.uitleg p{margin:6px 0}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.veld{display:block;font-weight:600;font-size:15px;margin:14px 0 6px}
+.ok{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;background:light-dark(#e9f7ee,#10261a);border:1.5px solid var(--g2);border-radius:16px;padding:14px 16px;font-weight:600}
+.ok span{display:flex;gap:8px;align-items:center}.ok .ic{color:var(--g2)}
+.msg{font-size:15px;color:var(--warn);margin:8px 0 0;min-height:1px}
+</style>
+<main>
+
+<section class="pane" data-stap="1">
+<div class="kop"><h2>Wie krijgen een bericht?</h2><button class="info" type="button" aria-expanded="false" aria-label="Uitleg"><svg class="ic"><use href="#i-info"/></svg></button></div>
+<div class="uitleg" hidden><p>Eén persoon per regel, vier kolommen: voornaam, tussenvoegsel, achternaam, telefoonnummer. Geen tussenvoegsel? Laat die kolom leeg. Plakken uit Excel werkt, puntkomma's mogen ook. Een kopregel met "Voornaam" slaat de app over.</p><p>Kies een land voor nummers zonder landcode. Staan er Nederlanders in een buitenlandse lijst, zet hun nummer dan als +31 6… erin. In Excel valt de 0 aan het begin weg; zet de nummers daar als tekst of met een + ervoor.</p></div>
 <div id="invoer">
-<label for="land" class="small">Land voor nummers zonder landcode. Heeft je lijst al landcodes, zoals 31612345678 of +212 661 234567, kies dan de bovenste optie. Staan er Nederlanders in een buitenlandse lijst, zet hun nummer dan als +31 6… in de lijst.</label>
-<select id="land"></select>
 <div class="row">
-<label class="btn main" for="xls">Excel-bestand kiezen</label>
+<label class="btn pri" for="xls"><svg class="ic"><use href="#i-file"/></svg>Excel kiezen</label>
 <input id="xls" type="file" accept=".xlsx,.xls,.csv,.ods" hidden>
-<button id="sjabloon" type="button">Voorbeeldbestand</button>
+<button class="btn" id="sjabloon" type="button"><svg class="ic"><use href="#i-down"/></svg>Voorbeeldbestand</button>
 </div>
-<p class="small" id="xlsmsg">Het bestand wordt alleen op je telefoon gelezen. Je kunt de lijst ook typen of plakken.</p>
-<textarea id="lijst" rows="7" placeholder="Jan;de;Vries;06 12345678&#10;Fatima;;El Amrani;+31 6 87654321" style="margin-top:12px"></textarea>
-<div class="row"><button class="main" id="bevestig" type="button">Lijst bevestigen</button><button id="leeg" type="button">Alles wissen</button></div>
-<p class="small" id="bmsg"></p>
+<p class="small" id="xlsmsg">Het bestand wordt alleen op dit apparaat gelezen. Typen of plakken kan ook.</p>
+<label class="veld" for="lijst">Lijst</label>
+<textarea id="lijst" rows="7" placeholder="Jan;de;Vries;06 12345678&#10;Fatima;;El Amrani;+31 6 87654321"></textarea>
+<label class="veld" for="land">Land voor nummers zonder landcode</label>
+<select id="land"></select>
+<p class="msg" id="bmsg"></p>
+<div class="row"><button class="btn dan sm" id="leeg" type="button"><svg class="ic"><use href="#i-trash"/></svg>Alles wissen</button></div>
 </div>
-<div id="klaar" class="ok" hidden><span id="oktekst"></span><button id="aanpassen" type="button">Lijst aanpassen</button></div>
-<p class="small" id="opslag">Je lijst blijft alleen in deze browser op je telefoon staan.</p>
+<div id="klaar" class="ok" hidden><span><svg class="ic"><use href="#i-check"/></svg><span id="oktekst"></span></span><button class="btn sm" id="aanpassen" type="button"><svg class="ic"><use href="#i-edit"/></svg>Aanpassen</button></div>
+<p class="small" id="opslag">Je lijst blijft alleen in deze browser staan.</p>
 </section>
 
 <style>
-.ppl{list-style:none;margin:12px 0 0;padding:0;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.ppl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 14px;border-top:1px solid var(--line)}
-.ppl li:first-child{border-top:0}
-.ppl .nm{font-weight:600}
+.ppl{list-style:none;margin:0;padding:0;border:1.5px solid var(--line);border-radius:16px;overflow:hidden}
+.ppl li{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:12px 16px;border-top:1px solid var(--line)}
+.ppl li:first-child{border-top:0}.ppl li.fout{background:light-dark(#fff4ef,#2a1610)}
 .ppl .nr{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mut);font-size:15px}
 .ppl .bad{color:var(--warn);font-size:14px}
-.count{font-weight:600;margin-top:12px}
-.ok{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--g2);border-radius:12px;padding:12px 14px;font-weight:600}
-.ok span::before{content:"✓ ";color:var(--g2)}
+.count{font-weight:600;margin:0 0 12px}
 </style>
-<section class="step" id="s2">
-<h2><span>2</span>Controleer</h2>
+<section class="pane" data-stap="2" hidden>
+<div class="kop"><h2>Klopt de lijst?</h2><button class="info" type="button" aria-expanded="false" aria-label="Uitleg"><svg class="ic"><use href="#i-info"/></svg></button></div>
+<div class="uitleg" hidden><p>Bij elke persoon zie je wat er in de aanhef komt. Mensen met een rood nummer slaat de app over. Klopt er iets niet, ga dan terug naar stap 1 en pas de lijst aan.</p></div>
 <p class="count" id="tel">Nog niemand ingevoerd.</p>
 <ul class="ppl" id="ppl" hidden></ul>
 </section>
 
 <style>
-.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
-.tags button{min-height:36px;padding:4px 10px;font-size:14px}
-.preview code{font-family:monospace;font-size:15px}
-.preview{background:var(--card);border-radius:12px 12px 12px 2px;padding:12px 14px;margin-top:12px;white-space:pre-wrap;max-width:46ch;border:1px solid var(--line)}
+.tool{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 8px}
+.tool button{min-width:44px;min-height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px Inter,system-ui,sans-serif;cursor:pointer;padding:0 10px}
+.tool .sep{width:1px;height:26px;background:var(--line);margin:0 4px}
+.chip{border-radius:999px!important;font-size:14px!important;color:var(--g2)!important;border-color:var(--g2)!important}
+.chat{background:var(--chat);border-radius:16px;padding:18px 14px;margin-top:8px;background-image:radial-gradient(light-dark(#00000008,#ffffff08) 1px,transparent 1px);background-size:14px 14px}
+.bub{position:relative;background:var(--bub);color:var(--bubink);border-radius:10px 0 10px 10px;padding:8px 12px 20px;margin-left:auto;max-width:85%;width:fit-content;min-width:120px;white-space:pre-wrap;overflow-wrap:anywhere;box-shadow:0 1px 1px #0000001f;font-size:15.5px}
+.bub::after{content:"";position:absolute;right:-8px;top:0;border-left:8px solid var(--bub);border-bottom:10px solid transparent}
+.bub .tijd{position:absolute;right:10px;bottom:4px;font-size:12px;color:light-dark(#667781,#8696a0)}
+.bub .tijd b{color:#53bdeb;font-weight:600}
+.bub code{font-family:monospace;font-size:14px}
 </style>
-<section class="step" id="s3">
-<h2><span>3</span>Je bericht</h2>
-<p>Zet {voornaam} waar de naam moet komen. {achternaam} (met tussenvoegsel) en {naam} (alles samen) kan ook.</p>
-<div class="tags"><button type="button" data-w="*" title="Vet"><b>Vet</b></button><button type="button" data-w="_" title="Schuin"><i>Schuin</i></button><button type="button" data-w="~" title="Doorhalen"><s>Doorhalen</s></button><button type="button" data-w="```" title="Vaste breedte" style="font-family:monospace">Code</button></div>
-<div class="tags"><button type="button" data-t="{voornaam}">+ voornaam</button><button type="button" data-t="{achternaam}">+ achternaam</button><button type="button" data-t="{naam}">+ volledige naam</button></div>
-<textarea id="tekst" rows="6">Hoi {voornaam},
+<section class="pane" data-stap="3" hidden>
+<div class="kop"><h2>Je bericht</h2><button class="info" type="button" aria-expanded="false" aria-label="Uitleg"><svg class="ic"><use href="#i-info"/></svg></button></div>
+<div class="uitleg" hidden><p>Tik op "+ voornaam" om de naam in te voegen. Iedereen krijgt zo zijn eigen naam in het bericht.</p><p>Selecteer een stuk tekst en tik op B (vet), I (schuin), S (doorhalen) of &lt;/&gt; (vaste breedte). WhatsApp laat het daarna zo zien. Let op: direct na het eerste en voor het laatste teken moet een letter staan.</p></div>
+<div class="tool">
+<button type="button" data-w="*" title="Vet" aria-label="Vet"><b>B</b></button>
+<button type="button" data-w="_" title="Schuin" aria-label="Schuin"><i>I</i></button>
+<button type="button" data-w="~" title="Doorhalen" aria-label="Doorhalen"><s>S</s></button>
+<button type="button" data-w="```" title="Vaste breedte" aria-label="Vaste breedte" style="font-family:monospace;font-size:14px">&lt;/&gt;</button>
+<span class="sep"></span>
+<button type="button" class="chip" data-t="{voornaam}">+ voornaam</button>
+<button type="button" class="chip" data-t="{achternaam}">+ achternaam</button>
+<button type="button" class="chip" data-t="{naam}">+ naam</button>
+</div>
+<textarea id="tekst" rows="6" aria-label="Bericht">Hoi {voornaam},
 
 </textarea>
-<p class="small">Selecteer een stuk tekst en tik op Vet of Schuin. WhatsApp laat het daarna zo zien. Je kunt ook zelf *sterretjes* of _lage streepjes_ om een woord zetten.</p>
-<p class="small" id="vbl">Voorbeeld voor de eerste persoon:</p>
-<div class="preview" id="prev">Hoi …</div>
+<p class="veld" id="vbl">Zo ziet het eruit</p>
+<div class="chat"><div class="bub"><span id="prev"></span><span class="tijd">nu <b>✓✓</b></span></div></div>
 </section>
 
-<section class="step" id="s4">
-<h2><span>4</span>Naar je adresboek</h2>
-<p>Naam van de groep in je telefoonboek, bijvoorbeeld "insjallah 2026". Iedereen in deze lijst komt in die groep.</p>
-<input id="groep" placeholder="Bijvoorbeeld: insjallah 2026">
-<div class="row"><button class="main" id="gbtn" type="button">Zet in Google Contacten</button></div>
-<p class="small" id="gmsg">Je logt in met je Google-account. De contacten gaan rechtstreeks van je telefoon naar Google, met de groep erbij. Je S21 haalt ze daarna vanzelf op.</p>
-<div class="note" id="gset">
-<p><b>Google-koppeling instellen</b> (eenmalig). Plak de client-ID uit de Google Cloud Console. Hij eindigt op .apps.googleusercontent.com. De app onthoudt hem op dit toestel.</p>
-<input id="cid" placeholder="123456-abc.apps.googleusercontent.com">
-<div class="row"><button class="main" id="cidok" type="button">Opslaan</button></div>
-<p class="small" id="cidmsg"></p>
+<style>
+.gok{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;font-size:15px;color:var(--mut);margin:12px 0 0}
+.gok span{display:flex;gap:6px;align-items:center}.gok .ic{color:var(--g2)}
+details.alt{margin-top:20px;border:1.5px solid var(--line);border-radius:16px;padding:4px 16px}
+details.alt summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.gres{font-size:15px;margin:10px 0 0;color:var(--ink)}
+</style>
+<section class="pane" data-stap="4" hidden>
+<div class="kop"><h2>In je contacten</h2><button class="info" type="button" aria-expanded="false" aria-label="Uitleg"><svg class="ic"><use href="#i-info"/></svg></button></div>
+<div class="uitleg" hidden><p>Je logt in met je Google-account. De contacten gaan rechtstreeks naar Google Contacten, in de groep die je hier invult. Je telefoon haalt ze daarna vanzelf op. Wie al eerder via NickBlast in Google is gezet, slaat de app over.</p><p>Je mag deze stap ook overslaan: de WhatsApp-knoppen werken ook zonder dat iemand in je contacten staat.</p></div>
+<label class="veld" for="groep">Groep in je telefoonboek</label>
+<input type="text" id="groep" placeholder="Bijvoorbeeld: insjallah 2026">
+<div class="row"><button class="btn pri" id="gbtn" type="button"><svg class="ic"><use href="#i-users"/></svg>Zet in Google Contacten</button></div>
+<p class="gres" id="gmsg"></p>
+<div id="gset" class="uitleg">
+<p><b>Google-koppeling instellen</b> (eenmalig per apparaat). Plak de client-ID uit de Google Cloud Console. Hij eindigt op .apps.googleusercontent.com.</p>
+<input type="text" id="cid" placeholder="123456-abc.apps.googleusercontent.com">
+<div class="row"><button class="btn pri sm" id="cidok" type="button"><svg class="ic"><use href="#i-check"/></svg>Opslaan</button></div>
+<p class="msg" id="cidmsg"></p>
 </div>
-<p class="small" id="gklaar" hidden>✓ Google-koppeling ingesteld. <button id="cidwijzig" type="button" style="min-height:36px;padding:4px 10px;font-size:14px">Wijzigen</button></p>
-<details class="note"><summary><b>Zonder Google: contactbestand</b></summary>
-<p>Tik op "Contactbestand opslaan". Je krijgt <i>contacten.vcf</i> in je Downloads. Tik op de melding en je telefoon vraagt of je de contacten wilt importeren. Samsung neemt de groepsnaam niet mee, dus maak de groep daarna zelf onder Contacten, Groepen.</p>
-<div class="row"><button id="dlvcf" type="button">Contactbestand opslaan</button></div>
+<div class="gok" id="gklaar" hidden><span><svg class="ic"><use href="#i-key"/></svg>Google-koppeling ingesteld</span><button class="btn sm" id="cidwijzig" type="button">Wijzigen</button></div>
+<details class="alt"><summary>Zonder Google: contactbestand</summary>
+<p class="small">Je krijgt <i>contacten.vcf</i> in je Downloads. Tik op de melding en je telefoon vraagt of je de contacten wilt importeren. Samsung neemt de groepsnaam niet mee; maak de groep daarna zelf onder Contacten, Groepen.</p>
+<div class="row"><button class="btn sm" id="dlvcf" type="button"><svg class="ic"><use href="#i-down"/></svg>Contactbestand opslaan</button></div>
 <p class="small" id="dlmsg"></p>
 </details>
 </section>
 
 <style>
-.send{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:8px}
-.send li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
-.send li.done{background:var(--card)}
-.send li.done .nm::after{content:"  ✓ geopend";color:var(--g2);font-weight:600;font-size:14px}
+.schakel{display:flex;gap:12px;align-items:center;justify-content:space-between;min-height:52px;border:1.5px solid var(--line);border-radius:16px;padding:8px 16px;cursor:pointer;font-weight:600}
+.schakel input{appearance:none;width:52px;height:30px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;flex:none;transition:background .2s}
+.schakel input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #0004;transition:transform .2s}
+.schakel input:checked{background:var(--wa)}.schakel input:checked::after{transform:translateX(22px)}
+.send{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px}
+.send li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 12px 12px 16px;border:1.5px solid var(--line);border-radius:16px}
 .send .nm{font-weight:600}
-.vink{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}.vink input{width:22px;height:22px;accent-color:var(--g)}
-.send li.done .tik{cursor:pointer}
-.send .btn{white-space:nowrap}
-.send li.done .btn{background:var(--card);color:var(--ink);border-color:var(--line)}
-.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:10px}
-.bar i{display:block;height:100%;background:var(--g2);width:0;transition:width .3s}
+.btn.wa{background:var(--wa);border-color:var(--wa);color:var(--waink)}
+.send li.done{background:var(--card);border-color:transparent}
+.send li.done .tik{cursor:pointer}.send li.done .nm::after{content:" ✓";color:var(--g2)}
+.send li.done .btn.wa{background:transparent;border-color:var(--line);color:var(--mut)}
 </style>
-<section class="step" id="s5">
-<h2><span>5</span>Versturen</h2>
-<p>Tik op "WhatsApp". De WhatsApp-app opent meteen met het gesprek en jouw tekst al ingevuld. Op een computer moet de WhatsApp-app geïnstalleerd zijn. Druk daar op verzenden en kom terug naar deze pagina voor de volgende.</p>
-<p class="small">Per ongeluk een vinkje, omdat je wel opende maar niet verstuurde? Tik op de naam en het vinkje verdwijnt.</p>
-<label class="vink"><input type="checkbox" id="app"> De WhatsApp-app staat op dit apparaat</label>
-<p class="small" id="appuitleg"></p>
-<p class="small" id="voortg">0 van 0 geopend</p>
-<div class="bar"><i id="balk"></i></div>
+<section class="pane" data-stap="5" hidden>
+<div class="kop"><h2>Versturen</h2><button class="info" type="button" aria-expanded="false" aria-label="Uitleg"><svg class="ic"><use href="#i-info"/></svg></button></div>
+<div class="uitleg" hidden><p>Tik op een groene knop of op "Volgende" onderin. WhatsApp opent met het gesprek en jouw tekst al ingevuld. Druk daar op verzenden en kom terug voor de volgende.</p><p>Per ongeluk geopend maar niet verstuurd? Tik op de naam en het vinkje verdwijnt.</p><p>WhatsApp ziet dit als gewone berichten die jij zelf verstuurt. Stuur liever geen honderden achter elkaar naar mensen die jouw nummer niet kennen, dan kan WhatsApp je nummer tijdelijk blokkeren.</p></div>
+<label class="schakel" for="app"><span>WhatsApp-app op dit apparaat<br><span class="small" id="appuitleg" style="font-weight:400"></span></span><input type="checkbox" id="app"></label>
 <p class="small" id="nietok">Bevestig eerst je lijst bij stap 1.</p>
 <ul class="send" id="send"></ul>
-<div class="row"><button id="reset" type="button">Vinkjes weghalen</button><button id="leegmaken" type="button">Lijst leegmaken</button></div>
-<p class="note">WhatsApp ziet dit als gewone berichten die jij zelf verstuurt. Stuur liever geen honderden achter elkaar naar mensen die jouw nummer niet kennen, dan kan WhatsApp je nummer tijdelijk blokkeren.</p>
+<div class="row" style="margin-top:18px"><button class="btn sm" id="reset" type="button"><svg class="ic"><use href="#i-redo"/></svg>Vinkjes weghalen</button><button class="btn dan sm" id="leegmaken" type="button"><svg class="ic"><use href="#i-trash"/></svg>Lijst leegmaken</button></div>
 </section>
 </main>
+
+<style>
+.voet{position:fixed;left:0;right:0;bottom:0;z-index:6;background:light-dark(#fffffff2,#0d1411f2);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom))}
+.voet .in{max-width:720px;margin:0 auto;display:grid;gap:8px}
+.voet .knop{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.voet .knop .btn.pri,.voet .knop .btn.wa{flex:1}
+.vg{display:flex;justify-content:space-between;font-size:14px;color:var(--mut);font-weight:600}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--wa);width:0;transition:width .3s}
+</style>
+<footer class="voet"><div class="in">
+<div id="vgblok" hidden><div class="vg"><span id="voortg">0 van 0 verstuurd</span><span id="vgpct"></span></div><div class="bar"><i id="balk"></i></div></div>
+<div class="knop"><button class="btn" id="terug" type="button" aria-label="Vorige"><svg class="ic"><use href="#i-left"/></svg></button><button class="btn pri" id="verder" type="button"><span id="verdertxt">Volgende</span><svg class="ic"><use href="#i-right"/></svg></button></div>
+</div></footer>
 
 <script>
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const KEY='wa-groep-v1';
-let st={lijst:'',tekst:$('tekst').value,groep:'',land:'31',cid:'',google:{},done:{},ok:false};
+let st={lijst:'',tekst:$('tekst').value,groep:'',land:'31',cid:'',google:{},done:{},ok:false,stap:1};
 const LANDEN=[['','Nummers staan al met landcode in de lijst'],['31','Nederland'],['32','België'],['49','Duitsland'],['44','Verenigd Koninkrijk'],['212','Marokko'],['90','Turkije'],['93','Afghanistan'],['98','Iran'],['964','Irak'],['963','Syrië'],['92','Pakistan'],['62','Indonesië'],['20','Egypte'],['291','Eritrea'],['252','Somalië']];
 $('land').innerHTML=LANDEN.map(([c,n])=>`<option value="${c}">${n}${c?' (+'+c+')':''}</option>`).join('');
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s)st=Object.assign(st,s)}catch(e){$('opslag').textContent='Deze browser onthoudt de lijst niet. Kopieer hem zelf als je later verder wilt.'}
@@ -176,7 +235,7 @@ function norm(raw){
   let s=raw.trim().replace(/[^\d+]/g,'');
   if(!cc){
     s=s.replace(/^\+/,'').replace(/^00/,'');
-    if(s.startsWith('0'))return{nr:s,fout:'landcode ontbreekt, of kies hierboven een land'};
+    if(s.startsWith('0'))return{nr:s,fout:'landcode ontbreekt, of kies een land'};
     s=s.replace(/\D/g,'');
     if(s.startsWith('31')&&s.length!==11)return{nr:s,fout:'Nederlands nummer heeft te veel of te weinig cijfers'};
     return{nr:s,fout:s.length<9||s.length>15?'nummer klopt niet':''};
@@ -225,6 +284,8 @@ function parse(txt){
 const vul=(t,p)=>t.replace(/\{voornaam\}/gi,p.voor).replace(/\{achternaam\}/gi,p.achter).replace(/\{naam\}/gi,(p.voor+' '+p.achter).trim());
 const fmt=nr=>nr.startsWith('31')&&nr.length===11?'+31 '+nr[2]+' '+nr.slice(3,7)+' '+nr.slice(7):'+'+nr;
 let mensen=[];
+const goedeMensen=()=>mensen.filter(p=>!p.fout);
+const waUrl=p=>{const tx=encodeURIComponent(vul($('tekst').value,p));return st.app!==false?'whatsapp://send?phone='+p.nr+'&text='+tx:'https://web.whatsapp.com/send?phone='+p.nr+'&text='+tx};
 
 function opmaak(t){
   return esc(t)
@@ -235,43 +296,80 @@ function opmaak(t){
 }
 function render(){
   mensen=parse($('lijst').value);
-  const goed=mensen.filter(p=>!p.fout);
+  const goed=goedeMensen();
   const fout=mensen.length-goed.length;
-  $('tel').textContent=mensen.length?`${goed.length} ${goed.length===1?'persoon':'personen'} klaar`+(fout?`, ${fout} met een probleem`:''):'Nog niemand ingevoerd.';
+  $('tel').textContent=mensen.length?`${goed.length} ${goed.length===1?'persoon':'personen'} klaar`+(fout?`, ${fout} met een probleem (wordt overgeslagen)`:''):'Nog niemand ingevoerd.';
   $('ppl').hidden=!mensen.length;
-  $('ppl').innerHTML=mensen.map(p=>`<li><div><div><b>${esc(p.voor||'(geen voornaam)')}</b> ${esc(p.achter)}</div><div class="small">aanhef: ${esc(p.voor||'?')}</div>${p.fout?`<div class="bad">${esc(p.fout)}</div>`:''}</div><div class="nr">${p.nr?esc(fmt(p.nr)):''}</div></li>`).join('');
+  $('ppl').innerHTML=mensen.map(p=>`<li${p.fout?' class="fout"':''}><div><div><b>${esc(p.voor||'(geen voornaam)')}</b> ${esc(p.achter)}</div><div class="small">aanhef: ${esc(p.voor||'?')}</div>${p.fout?`<div class="bad">${esc(p.fout)}</div>`:''}</div><div class="nr">${p.nr?esc(fmt(p.nr)):''}</div></li>`).join('');
   const t=$('tekst').value;
-  $('prev').innerHTML=opmaak(goed[0]?vul(t,goed[0]):vul(t,{voor:'Jan',achter:'de Vries'}));
-  $('vbl').textContent=goed[0]?'Voorbeeld voor '+goed[0].voor+':':'Voorbeeld:';
+  $('prev').innerHTML=opmaak((goed[0]?vul(t,goed[0]):vul(t,{voor:'Jan',achter:'de Vries'})).replace(/\s+$/,''))||'&nbsp;';
+  $('vbl').textContent=goed[0]?'Zo ziet '+goed[0].voor+' het':'Zo ziet het eruit';
   $('invoer').hidden=!!st.ok;$('klaar').hidden=!st.ok;$('nietok').hidden=!!st.ok;
   $('oktekst').textContent=`Lijst bevestigd: ${goed.length} ${goed.length===1?'persoon':'personen'}`+(fout?`, ${fout} overgeslagen`:'');
   $('send').innerHTML=(st.ok?goed:[]).map(p=>{
-    const tx=encodeURIComponent(vul(t,p));
-    const url=st.app!==false?'whatsapp://send?phone='+p.nr+'&text='+tx:'https://web.whatsapp.com/send?phone='+p.nr+'&text='+tx;
-    const tg=st.app!==false?'':' target="_blank" rel="noopener"';
+    const web=st.app===false;
     const d=st.done[p.nr]?' class="done"':'';
-    return `<li${d} data-nr="${esc(p.nr)}"><div class="tik"><div class="nm">${esc((p.voor+' '+p.achter).trim())}</div><div class="small">${esc(fmt(p.nr))}</div></div><a class="btn main" href="${esc(url)}"${tg}>WhatsApp</a></li>`;
+    return `<li${d} data-nr="${esc(p.nr)}"><div class="tik"><div class="nm">${esc((p.voor+' '+p.achter).trim())}</div><div class="small">${esc(fmt(p.nr))}</div></div><a class="btn wa sm" href="${esc(waUrl(p))}"${web?' target="_blank" rel="noopener"':''}><svg class="ic"><use href="#i-send"/></svg>${st.done[p.nr]?'Opnieuw':'WhatsApp'}</a></li>`;
   }).join('');
-  voortgang(goed);
+  nav();
 }
-function voortgang(goed){
-  goed=st.ok?(goed||mensen.filter(p=>!p.fout)):[];
-  const n=goed.filter(p=>st.done[p.nr]).length;
-  $('voortg').textContent=`${n} van ${goed.length} geopend`;
-  $('balk').style.width=goed.length?(n/goed.length*100)+'%':'0';
+function volgendePersoon(){return goedeMensen().find(p=>!st.done[p.nr])}
+function nav(){
+  const s=st.stap;
+  document.querySelectorAll('.pane').forEach(p=>{p.hidden=+p.dataset.stap!==s});
+  document.querySelectorAll('.dot').forEach(d=>{
+    const n=+d.dataset.s;d.classList.toggle('nu',n===s);
+    const k=n<s||(n===1&&st.ok);d.classList.toggle('klaar',k&&n!==s);
+    d.querySelector('i').innerHTML=k&&n!==s?'<svg class="ic" style="width:18px;height:18px"><use href="#i-check"/></svg>':n;
+    d.disabled=n>1&&!st.ok;
+    d.setAttribute('aria-current',n===s?'step':'false');
+  });
+  $('stplbl').textContent=`Stap ${s} van 5`;
+  $('terug').hidden=s===1;
+  const v=$('verder');v.classList.remove('wa');v.classList.add('pri');
+  $('vgblok').hidden=s!==5||!st.ok;
+  if(s===1)$('verdertxt').textContent=st.ok?'Volgende':'Lijst bevestigen';
+  else if(s<5)$('verdertxt').textContent=s===4?'Naar versturen':'Volgende';
+  else{
+    const goed=goedeMensen(),n=goed.filter(p=>st.done[p.nr]).length,vp=volgendePersoon();
+    $('voortg').textContent=`${n} van ${goed.length} geopend`;
+    $('vgpct').textContent=goed.length?Math.round(n/goed.length*100)+'%':'';
+    $('balk').style.width=goed.length?(n/goed.length*100)+'%':'0';
+    v.classList.remove('pri');v.classList.add('wa');
+    $('verdertxt').textContent=!st.ok?'Bevestig eerst je lijst':vp?'Volgende: '+vp.voor:'Iedereen gehad!';
+  }
 }
+function gaNaar(n){st.stap=Math.max(1,Math.min(5,n));save();nav();window.scrollTo({top:0,behavior:'smooth'})}
+function bevestig(){
+  if(!goedeMensen().length){$('bmsg').textContent='Er staat nog niemand met een goed nummer in de lijst.';return false}
+  $('bmsg').textContent='';st.ok=true;save();render();return true;
+}
+$('verder').addEventListener('click',()=>{
+  const s=st.stap;
+  if(s===1){if(st.ok||bevestig())gaNaar(2);return}
+  if(s<5){gaNaar(s+1);return}
+  if(!st.ok){gaNaar(1);return}
+  const p=volgendePersoon();if(!p)return;
+  st.done[p.nr]=1;save();render();
+  if(st.app===false)window.open(waUrl(p),'_blank','noopener');else location.href=waUrl(p);
+});
+$('terug').addEventListener('click',()=>gaNaar(st.stap-1));
+document.querySelectorAll('.dot').forEach(d=>d.addEventListener('click',()=>{if(!d.disabled)gaNaar(+d.dataset.s)}));
+document.querySelectorAll('.info').forEach(b=>b.addEventListener('click',()=>{
+  const u=b.closest('.pane').querySelector('.uitleg');u.hidden=!u.hidden;b.setAttribute('aria-expanded',String(!u.hidden));
+}));
 $('send').addEventListener('click',e=>{
   const li=e.target.closest('li');if(!li)return;
-  if(e.target.closest('a')){st.done[li.dataset.nr]=1;li.classList.add('done')}
-  else if(e.target.closest('.tik')&&st.done[li.dataset.nr]){delete st.done[li.dataset.nr];li.classList.remove('done')}
+  if(e.target.closest('a')){st.done[li.dataset.nr]=1}
+  else if(e.target.closest('.tik')&&st.done[li.dataset.nr]){delete st.done[li.dataset.nr]}
   else return;
-  save();voortgang();
+  save();setTimeout(render,50);
 });
 $('land').addEventListener('change',()=>{st.land=$('land').value;save();render()});
 $('lijst').addEventListener('input',()=>{st.lijst=$('lijst').value;save();render()});
 $('tekst').addEventListener('input',()=>{st.tekst=$('tekst').value;save();render()});
 $('groep').addEventListener('input',()=>{st.groep=$('groep').value;save()});
-function appTekst(){$('appuitleg').textContent=st.app!==false?'De knop opent meteen de WhatsApp-app.':'De knop opent WhatsApp Web in een nieuw tabblad. Daar moet je ingelogd zijn.'}
+function appTekst(){$('appuitleg').textContent=st.app!==false?'De knop opent meteen de app.':'Uit: de knop opent WhatsApp Web in een nieuw tabblad.'}
 $('app').checked=st.app!==false;appTekst();
 $('app').addEventListener('change',()=>{st.app=$('app').checked;save();appTekst();render()});
 document.querySelectorAll('[data-w]').forEach(b=>b.addEventListener('click',()=>{
@@ -289,42 +387,32 @@ document.querySelectorAll('[data-t]').forEach(b=>b.addEventListener('click',()=>
   ta.value=ta.value.slice(0,s)+b.dataset.t+ta.value.slice(e);ta.focus();ta.selectionStart=ta.selectionEnd=s+b.dataset.t.length;
   st.tekst=ta.value;save();render();
 }));
-$('leeg').addEventListener('click',()=>{
-  if($('leeg').dataset.sure){st={lijst:'',tekst:'Hoi {voornaam},\n\n',groep:'',land:st.land,cid:st.cid,google:{},done:{},ok:false};$('lijst').value='';$('tekst').value=st.tekst;$('groep').value='';save();render();$('leeg').textContent='Alles wissen';delete $('leeg').dataset.sure;return}
-  $('leeg').dataset.sure=1;$('leeg').textContent='Zeker weten? Tik nog een keer';
-  setTimeout(()=>{if($('leeg').dataset.sure){delete $('leeg').dataset.sure;$('leeg').textContent='Alles wissen'}},4000);
-});
+function dubbel(b,label,actie){
+  if(b.dataset.sure){delete b.dataset.sure;b.lastChild.textContent=label;actie();return}
+  b.dataset.sure=1;b.lastChild.textContent='Zeker weten? Tik nog een keer';
+  setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.lastChild.textContent=label}},4000);
+}
+$('leeg').addEventListener('click',()=>dubbel($('leeg'),'Alles wissen',()=>{st={lijst:'',tekst:'Hoi {voornaam},\n\n',groep:'',land:st.land,cid:st.cid,app:st.app,google:{},done:{},ok:false,stap:1};$('lijst').value='';$('tekst').value=st.tekst;$('groep').value='';save();render();gaNaar(1)}));
+$('leegmaken').addEventListener('click',()=>dubbel($('leegmaken'),'Lijst leegmaken',()=>{st.lijst='';st.done={};st.ok=false;$('lijst').value='';save();render();gaNaar(1)}));
 $('reset').addEventListener('click',()=>{st.done={};save();render()});
-$('bevestig').addEventListener('click',()=>{
-  const goed=mensen.filter(p=>!p.fout).length;
-  if(!goed){$('bmsg').textContent='Er staat nog niemand met een goed nummer in de lijst.';return}
-  $('bmsg').textContent='';st.ok=true;save();render();
-  $('s2').scrollIntoView({behavior:'smooth',block:'start'});
-});
 $('aanpassen').addEventListener('click',()=>{st.ok=false;save();render();$('lijst').focus()});
-$('leegmaken').addEventListener('click',()=>{
-  const b=$('leegmaken');
-  if(b.dataset.sure){delete b.dataset.sure;b.textContent='Lijst leegmaken';st.lijst='';st.done={};st.ok=false;$('lijst').value='';save();render();$('s1').scrollIntoView({behavior:'smooth',block:'start'});return}
-  b.dataset.sure=1;b.textContent='Zeker weten? Tik nog een keer';
-  setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='Lijst leegmaken'}},4000);
-});
 
 const vc=s=>String(s).replace(/\\/g,'\\\\').replace(/[,;]/g,m=>'\\'+m).replace(/\n/g,' ');
 function vcard(){
   const g=$('groep').value.trim();
-  return mensen.filter(p=>!p.fout).map(p=>['BEGIN:VCARD','VERSION:3.0',`N:${vc(p.achter)};${vc(p.voor)};;;`,`FN:${vc((p.voor+' '+p.achter).trim())}`,`TEL;TYPE=CELL:+${p.nr}`].concat(g?[`ORG:${vc(g)}`,`CATEGORIES:${vc(g)}`,`NOTE:${vc(g)}`]:[]).concat(['END:VCARD']).join('\r\n')).join('\r\n')+'\r\n';
+  return goedeMensen().map(p=>['BEGIN:VCARD','VERSION:3.0',`N:${vc(p.achter)};${vc(p.voor)};;;`,`FN:${vc((p.voor+' '+p.achter).trim())}`,`TEL;TYPE=CELL:+${p.nr}`].concat(g?[`ORG:${vc(g)}`,`CATEGORIES:${vc(g)}`,`NOTE:${vc(g)}`]:[]).concat(['END:VCARD']).join('\r\n')).join('\r\n')+'\r\n';
 }
-const msg=t=>{$('dlmsg').textContent=t};
-function bewaar(naam,data,type){
-  if(!mensen.some(p=>!p.fout)){msg('Er staat nog niemand in je lijst.');return}
+function download(naam,data,type,klaar,mis){
   try{
     const url=URL.createObjectURL(new Blob([data],{type}));
     const a=document.createElement('a');a.href=url;a.download=naam;document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-    msg('Kijk in je Downloads: '+naam);
-  }catch(e){msg('Opslaan lukte niet. Open dit bestand in Chrome.')}
+    setTimeout(()=>URL.revokeObjectURL(url),10000);klaar();
+  }catch(e){mis()}
 }
-$('dlvcf').addEventListener('click',()=>bewaar('contacten.vcf',vcard(),'text/x-vcard'));
+$('dlvcf').addEventListener('click',()=>{
+  if(!goedeMensen().length){$('dlmsg').textContent='Er staat nog niemand in je lijst.';return}
+  download('contacten.vcf',vcard(),'text/x-vcard',()=>{$('dlmsg').textContent='Kijk in je Downloads: contacten.vcf'},()=>{$('dlmsg').textContent='Opslaan lukte niet.'});
+});
 // ---- Excel ----
 const xmsg=t=>{$('xlsmsg').textContent=t};
 $('xls').addEventListener('change',async()=>{
@@ -335,7 +423,7 @@ $('xls').addEventListener('change',async()=>{
     const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:'',raw:false});
     const regels=rows.map(r=>r.slice(0,4).map(c=>String(c).replace(/[\t\r\n]+/g,' ').trim())).filter(r=>r.some(Boolean)).map(r=>r.join('\t'));
     $('lijst').value=regels.join('\n');st.lijst=$('lijst').value;save();render();
-    xmsg(`${f.name} ingelezen. Kijk bij stap 2 of alles klopt.`);
+    xmsg(`${f.name} ingelezen. Druk op "Lijst bevestigen" als het klopt.`);
   }catch(e){xmsg('Dit bestand kon ik niet lezen. Is het een gewoon Excel-bestand?')}
   $('xls').value='';
 });
@@ -344,13 +432,7 @@ $('sjabloon').addEventListener('click',()=>{
   const ws=XLSX.utils.aoa_to_sheet([['Voornaam','Tussenvoegsel','Achternaam','Telefoonnummer'],['Jan','de','Vries','0612345678']]);
   ws['D2'].t='s';ws['!cols']=[{wch:14},{wch:14},{wch:18},{wch:18}];
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'Lijst');
-  const data=XLSX.write(wb,{bookType:'xlsx',type:'array'});
-  try{
-    const url=URL.createObjectURL(new Blob([data],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}));
-    const a=document.createElement('a');a.href=url;a.download='lijst-voorbeeld.xlsx';document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),10000);
-    xmsg('lijst-voorbeeld.xlsx staat in je Downloads. Zet de nummers als tekst neer, dan blijft de 0 ervoor staan.');
-  }catch(e){xmsg('Opslaan lukte niet.')}
+  download('lijst-voorbeeld.xlsx',XLSX.write(wb,{bookType:'xlsx',type:'array'}),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',()=>xmsg('lijst-voorbeeld.xlsx staat in je Downloads.'),()=>xmsg('Opslaan lukte niet.'));
 });
 // ---- Google Contacten ----
 const geldig=c=>/\.apps\.googleusercontent\.com$/.test(c||'');
@@ -382,9 +464,9 @@ async function groepId(token,naam){
 }
 async function naarGoogle(token){
   const groep=$('groep').value.trim();
-  const nieuw=mensen.filter(p=>!p.fout&&!st.google[p.nr]);
-  const al=mensen.filter(p=>!p.fout).length-nieuw.length;
-  if(!nieuw.length){gmsg(al?'Iedereen uit deze lijst staat al in Google.':'Er staat nog niemand in je lijst.');return}
+  const nieuw=goedeMensen().filter(p=>!st.google[p.nr]);
+  const al=goedeMensen().length-nieuw.length;
+  if(!nieuw.length){gmsg(al?'✓ Iedereen uit deze lijst staat al in Google.':'Er staat nog niemand in je lijst.');return}
   try{
     gmsg('Bezig…');
     const gid=groep?await groepId(token,groep):'';
@@ -396,12 +478,12 @@ async function naarGoogle(token){
       deel.forEach(p=>{st.google[p.nr]=1});save();
     }
     if(gid&&namen.length)await gfetch(token,gid+'/members:modify',{resourceNamesToAdd:namen});
-    gmsg(`${namen.length} ${namen.length===1?'contact':'contacten'} in Google gezet`+(groep?` in de groep "${groep}"`:'')+(al?`. ${al} stonden er al in en heb ik overgeslagen.`:'.')+' Over een paar minuten staan ze op je telefoon.');
+    gmsg(`✓ ${namen.length} ${namen.length===1?'contact':'contacten'} in Google gezet`+(groep?` in de groep "${groep}"`:'')+(al?`. ${al} stonden er al in.`:'.')+' Over een paar minuten staan ze op je telefoon.');
   }catch(e){if(/401|auth|credential/i.test(e.message))tok=null;gmsg('Dat lukte niet: '+e.message)}
 }
 let tc=null,tcid='',tok=null,tokTot=0;
 $('gbtn').addEventListener('click',()=>{
-  if(!/\.apps\.googleusercontent\.com$/.test(st.cid||'')){gmsg('Stel eerst hieronder de Google-koppeling in.');return}
+  if(!geldig(st.cid)){gmsg('Stel eerst hieronder de Google-koppeling in.');return}
   if(!st.ok){gmsg('Bevestig eerst je lijst bij stap 1.');return}
   if(!(window.google&&google.accounts&&google.accounts.oauth2)){gmsg('De Google-inlog is nog niet geladen. Heb je internet? Probeer het zo nog eens.');return}
   if(!tc||tcid!==st.cid){
@@ -411,6 +493,7 @@ $('gbtn').addEventListener('click',()=>{
   if(tok&&Date.now()<tokTot){naarGoogle(tok);return}
   tc.requestAccessToken({prompt:''});
 });
+if(!st.ok&&st.stap>1)st.stap=1;
 render();
 }
 </script>
