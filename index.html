@@ -391,18 +391,19 @@ async function naarGoogle(token){
     }
     if(gid&&namen.length)await gfetch(token,gid+'/members:modify',{resourceNamesToAdd:namen});
     gmsg(`${namen.length} ${namen.length===1?'contact':'contacten'} in Google gezet`+(groep?` in de groep "${groep}"`:'')+(al?`. ${al} stonden er al in en heb ik overgeslagen.`:'.')+' Over een paar minuten staan ze op je telefoon.');
-  }catch(e){gmsg('Dat lukte niet: '+e.message)}
+  }catch(e){if(/401|auth|credential/i.test(e.message))tok=null;gmsg('Dat lukte niet: '+e.message)}
 }
-let tc=null,tcid='';
+let tc=null,tcid='',tok=null,tokTot=0;
 $('gbtn').addEventListener('click',()=>{
   if(!/\.apps\.googleusercontent\.com$/.test(st.cid||'')){gmsg('Stel eerst hieronder de Google-koppeling in.');return}
   if(!st.ok){gmsg('Bevestig eerst je lijst bij stap 1.');return}
   if(!(window.google&&google.accounts&&google.accounts.oauth2)){gmsg('De Google-inlog is nog niet geladen. Heb je internet? Probeer het zo nog eens.');return}
   if(!tc||tcid!==st.cid){
     tcid=st.cid;
-    tc=google.accounts.oauth2.initTokenClient({client_id:st.cid,scope:'https://www.googleapis.com/auth/contacts',callback:r=>{if(r.error){gmsg('Inloggen lukte niet: '+r.error);return}naarGoogle(r.access_token)},error_callback:e=>gmsg('Inloggen afgebroken.')});
+    tc=google.accounts.oauth2.initTokenClient({client_id:st.cid,scope:'https://www.googleapis.com/auth/contacts',callback:r=>{if(r.error){gmsg('Inloggen lukte niet: '+r.error);return}tok=r.access_token;tokTot=Date.now()+((+r.expires_in||3600)-120)*1000;naarGoogle(tok)},error_callback:e=>gmsg('Inloggen afgebroken.')});
   }
-  tc.requestAccessToken();
+  if(tok&&Date.now()<tokTot){naarGoogle(tok);return}
+  tc.requestAccessToken({prompt:''});
 });
 render();
 }
