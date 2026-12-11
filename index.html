@@ -136,7 +136,7 @@ textarea,input{font:16px/1.5 Inter,system-ui,sans-serif;width:100%;padding:12px;
 </style>
 <section class="step" id="s5">
 <h2><span>5</span>Versturen</h2>
-<p>Tik op "WhatsApp". Het gesprek opent met jouw tekst al ingevuld. Druk daar op verzenden en kom terug naar deze pagina voor de volgende.</p>
+<p>Tik op "WhatsApp". De WhatsApp-app opent meteen met het gesprek en jouw tekst al ingevuld. Op een computer moet de WhatsApp-app geïnstalleerd zijn. Druk daar op verzenden en kom terug naar deze pagina voor de volgende.</p>
 <p class="small">Per ongeluk een vinkje, omdat je wel opende maar niet verstuurde? Tik op de naam en het vinkje verdwijnt.</p>
 <p class="small" id="voortg">0 van 0 geopend</p>
 <div class="bar"><i id="balk"></i></div>
@@ -227,9 +227,9 @@ function render(){
   $('invoer').hidden=!!st.ok;$('klaar').hidden=!st.ok;$('nietok').hidden=!!st.ok;
   $('oktekst').textContent=`Lijst bevestigd: ${goed.length} ${goed.length===1?'persoon':'personen'}`+(fout?`, ${fout} overgeslagen`:'');
   $('send').innerHTML=(st.ok?goed:[]).map(p=>{
-    const url='https://wa.me/'+p.nr+'?text='+encodeURIComponent(vul(t,p));
+    const url='whatsapp://send?phone='+p.nr+'&text='+encodeURIComponent(vul(t,p));
     const d=st.done[p.nr]?' class="done"':'';
-    return `<li${d} data-nr="${esc(p.nr)}"><div class="tik"><div class="nm">${esc((p.voor+' '+p.achter).trim())}</div><div class="small">${esc(fmt(p.nr))}</div></div><a class="btn main" href="${esc(url)}" target="_blank" rel="noopener">WhatsApp</a></li>`;
+    return `<li${d} data-nr="${esc(p.nr)}"><div class="tik"><div class="nm">${esc((p.voor+' '+p.achter).trim())}</div><div class="small">${esc(fmt(p.nr))}</div></div><a class="btn main" href="${esc(url)}">WhatsApp</a></li>`;
   }).join('');
   voortgang(goed);
 }
